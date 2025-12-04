@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import './ScratchCard.css';
 
-function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratchRadius = 20, prizeImage }) {
+function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratchRadius = 20, prizeImage, hideResetButton = false, onReset }) {
   const canvasRef = useRef(null);
   const [isScratching, setIsScratching] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const scratchedPixels = useRef(0);
   const totalPixels = useRef(0);
+  const lastPosition = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -32,7 +34,29 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
     totalPixels.current = width * height;
   }, [width, height, coverColor]);
 
-  const scratch = (x, y) => {
+  useEffect(() => {
+    const handleGlobalMouseMove = (e) => {
+      if (isScratching) {
+        scratch(e.clientX, e.clientY);
+      }
+    };
+
+    const handleGlobalMouseUp = () => {
+      setIsScratching(false);
+    };
+
+    if (isScratching) {
+      window.addEventListener('mousemove', handleGlobalMouseMove);
+      window.addEventListener('mouseup', handleGlobalMouseUp);
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleGlobalMouseMove);
+      window.removeEventListener('mouseup', handleGlobalMouseUp);
+    };
+  }, [isScratching]);
+
+  const scratch = (x, y, isNewStroke = false) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -45,10 +69,24 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
     
     // Use destination-out to make scratched area transparent
     ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.arc(canvasX, canvasY, scratchRadius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     
+    if (isNewStroke) {
+      // First point, just draw a circle
+      ctx.beginPath();
+      ctx.arc(canvasX, canvasY, scratchRadius, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Draw line from last position to current position for smooth effect
+      ctx.lineWidth = scratchRadius * 2;
+      ctx.beginPath();
+      ctx.moveTo(lastPosition.current.x, lastPosition.current.y);
+      ctx.lineTo(canvasX, canvasY);
+      ctx.stroke();
+    }
+    
+    lastPosition.current = { x: canvasX, y: canvasY };
     checkScratchPercentage();
   };
 
@@ -66,8 +104,6 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
     }
     
     const scratchedPercent = (transparent / totalPixels.current) * 100;
-    
-    // Auto-reveal at 70% scratched
     if (scratchedPercent > 50 && !isRevealed) {
       setIsRevealed(true);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -75,8 +111,12 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
   };
 
   const handleMouseDown = (e) => {
+    if (!isExpanded) {
+      setIsExpanded(true);
+      return;
+    }
     setIsScratching(true);
-    scratch(e.clientX, e.clientY);
+    scratch(e.clientX, e.clientY, true);
   };
 
   const handleMouseMove = (e) => {
@@ -90,9 +130,13 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
 
   const handleTouchStart = (e) => {
     e.preventDefault();
+    if (!isExpanded) {
+      setIsExpanded(true);
+      return;
+    }
     setIsScratching(true);
     const touch = e.touches[0];
-    scratch(touch.clientX, touch.clientY);
+    scratch(touch.clientX, touch.clientY, true);
   };
 
   const handleTouchMove = (e) => {
@@ -109,6 +153,7 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
 
   const resetCard = () => {
     setIsRevealed(false);
+    setIsExpanded(false);
     scratchedPixels.current = 0;
     
     const canvas = canvasRef.current;
@@ -124,12 +169,14 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Scratch Here!', width / 2, height / 2);
+    
+    if (onReset) onReset();
   };
 
   return (
-    <div className="scratch-card-container">
+    <div className={`scratch-card-container ${isExpanded ? 'expanded' : 'collapsed'}`}>
       <div className="scratch-card-wrapper" style={{ width, height }}>
-        {/* Prize/Content Layer */}
+        {/* Prize */}
         <div className="prize-layer">
           {prizeImage ? (
             <img src={prizeImage} width={300} height={300} alt="Prize" className="prize-image" />
@@ -147,9 +194,7 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
           ref={canvasRef}
           className="scratch-canvas"
           onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -160,9 +205,11 @@ function ScratchCard({ width = 300, height = 400, coverColor = '#C0C0C0', scratc
         />
       </div>
       
-      <button className="reset-button" onClick={resetCard}>
-        Reset Card
-      </button>
+      {!hideResetButton && (
+        <button className="reset-button" onClick={resetCard}>
+          Reset Card
+        </button>
+      )}
     </div>
   );
 }
