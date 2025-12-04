@@ -1,4 +1,5 @@
 import './App.css'
+import ScratchCard from './components/ScratchCard'
 
 function App() {
   return (
@@ -11,6 +12,14 @@ function App() {
           </div>
         </div>
         <div className="mobile-home-indicator"></div>
+      </div>
+      
+      <div className="scratch-card-test">
+        <ScratchCard 
+          width={400} 
+          height={400}
+          prizeImage="/myntra-scaracth.jpg"
+        />
       </div>
     </div>
   )

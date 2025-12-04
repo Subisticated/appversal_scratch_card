@@ -4,12 +4,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 3rem;
   background: #808080;
   padding: 2rem;
   position: fixed;
   top: 0;
   left: 0;
   margin: 0;
+}
+
+.scratch-card-test {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mobile-frame {
