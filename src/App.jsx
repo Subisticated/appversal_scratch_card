@@ -8,7 +8,7 @@ function App() {
         <div className="mobile-notch"></div>
         <div className="mobile-screen">
           <div className="mobile-content">
-            <h1>Mobile</h1>
+            {/* Background image visible */}
           </div>
         </div>
         <div className="mobile-home-indicator"></div>

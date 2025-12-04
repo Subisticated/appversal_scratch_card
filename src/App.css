@@ -4,7 +4,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3rem;
   background: #808080;
   padding: 2rem;
   position: fixed;
@@ -13,15 +12,9 @@
   margin: 0;
 }
 
-.scratch-card-test {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .mobile-frame {
-  width: 375px;
-  height: 667px;
+  width: 306px;
+  height: 700px;
   background: #1a1a1a;
   border-radius: 40px;
   padding: 12px;
@@ -33,7 +26,7 @@
 
 .mobile-notch {
   width: 150px;
-  height: 25px;
+  height: 0px;
   background: #1a1a1a;
   border-radius: 0 0 20px 20px;
   position: absolute;
@@ -45,20 +38,24 @@
 
 .mobile-screen {
   flex: 1;
-  background: #ff0000;
+  background-image: url('/ph-bg.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-radius: 30px;
   overflow: hidden;
   position: relative;
 }
 
 .mobile-content {
-  padding: 2rem;
+  padding: 0;
   height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #1a1a1a;
+  background: transparent;
 }
 
 .mobile-content h1 {
